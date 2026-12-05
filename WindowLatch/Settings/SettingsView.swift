@@ -98,6 +98,11 @@ struct SettingsView: View {
                 }
             }
 
+            Toggle(isOn: $settings.showsMenuBarIcon) {
+                Text("Show menu bar icon")
+                Text("When hidden, open WindowLatch again from Applications or Spotlight to get back to Settings.")
+            }
+
             Button("Restore defaults") {
                 settings.restoreDefaults()
             }

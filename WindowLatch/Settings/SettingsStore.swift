@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 /// User-tunable settings persisted in `UserDefaults`. Read by `CycleCoordinator`
-/// (gap, resetDelay) and `AppDelegate` (modifier). Mutations notify all
+/// (gap, resetDelay) and `AppDelegate` (modifier, showsMenuBarIcon). Mutations notify all
 /// registered observers so consumers can react without a restart.
 @Observable
 @MainActor
@@ -14,12 +14,14 @@ final class SettingsStore {
         static let gap = "gap"
         static let cycleResetDelay = "cycleResetDelay"
         static let modifier = "shortcutModifier"
+        static let showsMenuBarIcon = "showsMenuBarIcon"
     }
 
     private enum Defaults {
         static let gap: CGFloat = 8
         static let cycleResetDelay: TimeInterval = 1.5
         static let modifier: ShortcutModifier = .default
+        static let showsMenuBarIcon = true
     }
 
     var gap: CGFloat {
@@ -46,6 +48,14 @@ final class SettingsStore {
         }
     }
 
+    var showsMenuBarIcon: Bool {
+        didSet {
+            guard showsMenuBarIcon != oldValue else { return }
+            UserDefaults.standard.set(showsMenuBarIcon, forKey: Key.showsMenuBarIcon)
+            notify()
+        }
+    }
+
     @ObservationIgnored private var observers: [() -> Void] = []
 
     private init() {
@@ -67,6 +77,11 @@ final class SettingsStore {
         } else {
             self.modifier = Defaults.modifier
         }
+        if defaults.object(forKey: Key.showsMenuBarIcon) != nil {
+            self.showsMenuBarIcon = defaults.bool(forKey: Key.showsMenuBarIcon)
+        } else {
+            self.showsMenuBarIcon = Defaults.showsMenuBarIcon
+        }
     }
 
     func addObserver(_ block: @escaping () -> Void) {
@@ -81,5 +96,6 @@ final class SettingsStore {
         gap = Defaults.gap
         cycleResetDelay = Defaults.cycleResetDelay
         modifier = Defaults.modifier
+        showsMenuBarIcon = Defaults.showsMenuBarIcon
     }
 }

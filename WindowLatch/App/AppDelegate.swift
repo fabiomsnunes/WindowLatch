@@ -23,8 +23,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setupPermissionsObserver()
         setupShortcuts()
         applyShortcutModifier(SettingsStore.shared.modifier)
+        applyMenuBarIconVisibility()
         SettingsStore.shared.addObserver { [weak self] in
             self?.applyShortcutModifier(SettingsStore.shared.modifier)
+            self?.applyMenuBarIconVisibility()
         }
 
         if !permissions.isTrusted {
@@ -38,6 +40,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         KeyboardShortcuts.setShortcut(.init(.rightArrow, modifiers: mods), for: .cycleRight)
         KeyboardShortcuts.setShortcut(.init(.upArrow, modifiers: mods), for: .cycleUp)
         KeyboardShortcuts.setShortcut(.init(.downArrow, modifiers: mods), for: .cycleDown)
+    }
+
+    /// With the icon hidden, opening the app again (Finder, Spotlight, Launchpad) is
+    /// the only way back to Settings, so a reopen always shows the Settings window.
+    func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
+        openSettings(nil)
+        return false
+    }
+
+    private func applyMenuBarIconVisibility() {
+        statusItem?.isVisible = SettingsStore.shared.showsMenuBarIcon
     }
 
     // MARK: - Global shortcuts
